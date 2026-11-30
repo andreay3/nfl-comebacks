@@ -1,3 +1,6 @@
 nflenv/
 .ipynb_checkpoints/
 __pycache__/
+pbp_cache/
+wp_cache/
+*.parquet

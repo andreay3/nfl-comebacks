@@ -12,3 +12,14 @@ pip install notebook numpy pandas pyarrow scipy matplotlib nflreadpy
 ```
 
 After that, double-click `Run_NFL_Notebook.bat`.
+
+## Comeback model notebook
+
+`NFL_Comeback_Model.ipynb` trains an XGBoost model of the trailing team's 4th-quarter win probability (2018–2025) and compares it with nflfastR, ESPN, Kalshi and Polymarket at 6:00 left (2024–25). It then measures how often teams that were down big earlier, and are within 1–8 late, actually win compared with `vegas_wp` (1999–2025), and lines those empirical estimates up against every source for recent "down 20+" games.
+
+Extra packages:
+```
+pip install polars xgboost scikit-learn shap requests
+```
+
+Double-click `Run_Comeback_Model.bat`. The first run downloads play-by-play into `pbp_cache/` and API responses into `wp_cache/` (both git-ignored), so it is slow; later runs use the cache.
