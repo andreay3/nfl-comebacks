@@ -5,7 +5,7 @@ cd /d "%~dp0"
 rem Activate the virtual environment if it exists
 if exist "nflenv\Scripts\activate.bat" call "nflenv\Scripts\activate.bat"
 
-jupyter notebook NFL_Comebacks_slim.ipynb
+jupyter notebook NFL_Comebacks_1.ipynb
 
 rem Keep the window open if something goes wrong
 pause
