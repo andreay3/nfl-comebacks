@@ -4,3 +4,5 @@ __pycache__/
 pbp_cache/
 wp_cache/
 *.parquet
+archive/
+*.bat

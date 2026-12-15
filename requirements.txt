@@ -1,0 +1,10 @@
+notebook
+numpy
+pandas
+polars
+pyarrow
+matplotlib
+nflreadpy
+scikit-learn
+xgboost
+lightgbm

@@ -1,35 +1,36 @@
 # NFL Comebacks
 
-Tests whether NFL in-game swings follow a Brownian-motion model. The live fair point spread is treated as driftless Brownian motion, and the reflection principle predicts that the peak-to-final drop is half-normal. The notebook checks this against 2018–2025 regular-season play-by-play data from `nflreadpy`, using histograms, Q-Q plots, KS tests and quantile residuals.
+Estimates the chance that the team trailing in the 4th quarter comes back to win, and compares four boosted-tree models on the same data: AdaBoost, scikit-learn gradient boosting, XGBoost and LightGBM.
+
+Everything is in [`NFL_Boosting_Models.ipynb`](NFL_Boosting_Models.ipynb).
+
+## Method
+
+- **Data:** 4th-quarter plays with a non-tied score, 2018–2025, from `nflreadpy`.
+- **Features:** time remaining, points behind, timeouts left, possession, and yards to the end zone.
+- **Training:** each model is tuned by cross-validation on 2018–2023, with plays from the same game kept together.
+- **Testing:** 2024–2025, not used for tuning or fitting.
+
+## Results (2024–2025)
+
+| Model | Log loss | Brier | AUC |
+|---|---|---|---|
+| XGBoost | 0.297 | 0.093 | 0.836 |
+| LightGBM | 0.297 | 0.093 | 0.836 |
+| Gradient boosting | 0.298 | 0.094 | 0.836 |
+| AdaBoost (recalibrated) | 0.303 | 0.095 | 0.829 |
+| Always predict the average | 0.387 | 0.113 | 0.500 |
+| AdaBoost | 0.408 | 0.123 | 0.829 |
+
+Lower log loss and Brier are better; higher AUC is better. XGBoost, LightGBM and gradient boosting are statistically indistinguishable. AdaBoost ranks plays nearly as well, but its raw probabilities are poor until recalibrated.
 
 ## Run it (Windows)
 
-One-time setup:
 ```
 python -m venv nflenv
 .\nflenv\Scripts\Activate.ps1
-pip install notebook numpy pandas pyarrow scipy matplotlib nflreadpy
+pip install -r requirements.txt
+jupyter notebook NFL_Boosting_Models.ipynb
 ```
 
-After that, double-click `Run_NFL_Notebook.bat`.
-
-## Comeback model notebooks
-
-- `NFL_XGBoost_Model.ipynb`: trains an XGBoost model of the trailing team's 4th-quarter win probability (2018–2025) and compares it with nflfastR, ESPN, Kalshi and Polymarket at 6:00 left (2024–25). Launch with `Run_XGBoost_Model.bat`.
-- `NFL_Empirical_Rates.ipynb`: measures how often teams that were down big earlier, and are within 1–8 late, actually win compared with `vegas_wp` (1999–2025), then lines those estimates up against the model and every outside source for recent "down 20+" games. Launch with `Run_Empirical_Rates.bat`.
-
-Shared helper code:
-
-| File | What's in it |
-|---|---|
-| `nfl_data.py` | Cached play-by-play loading, trailing-team expressions, comeback-study samples |
-| `comeback_model.py` | Model features, training, and out-of-sample refits |
-| `wp_sources.py` | ESPN / Kalshi / Polymarket fetchers with a JSON response cache |
-| `wp_eval.py` | Brier / log-loss scoring, bootstrap intervals, calibration vs. `vegas_wp`, chart colors |
-
-Extra packages:
-```
-pip install polars xgboost scikit-learn shap requests ipywidgets
-```
-
-The first run downloads play-by-play into `pbp_cache/` and API responses into `wp_cache/` (both git-ignored), so it is slow; later runs use the cache.
+The first run downloads play-by-play into `pbp_cache/` (git-ignored). A full run takes about 4–5 minutes on a 4-core machine.
