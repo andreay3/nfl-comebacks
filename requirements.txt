@@ -8,3 +8,4 @@ nflreadpy
 scikit-learn
 xgboost
 lightgbm
+requests
